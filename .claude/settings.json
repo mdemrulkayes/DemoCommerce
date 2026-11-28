@@ -1,0 +1,33 @@
+{
+    "permissions": {
+        "allow": [
+            "Bash (npm build)",
+            "Bash (npm start)",
+            "Bash (npm test)",
+            "Bash (npm run build)",
+            "Bash (npm run start)",
+            "Bash (npm run test)",
+            "Bash (npm run lint)",
+            "Bash (npm run format)",
+            "Bash (npm run dev)",
+            "Bash (npm run serve)",
+            "Bash (npm run eject)",
+            "Bash (npm run clean)",
+            "Bash (npm run deploy)",
+            "Bash (npm run watch)",
+            "Bash (npm run prebuild)",
+            "Bash (npm run postbuild)",
+            "Bash (npm run prestart)",
+            "Bash (npm run poststart)"
+        ],
+        "ask": [
+            "Bash (git push *)"
+        ],
+        "deny": [
+            "Read(.env)",
+            "Read(.env.*)",
+            "Edit(.env)",
+            "Edit(.env.*)"
+        ]
+    }
+}

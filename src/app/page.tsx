@@ -1,69 +1,134 @@
 import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
+import { CollectionGrid } from "@/components/collection-grid";
+import { Loader, SectionLoader } from "@/components/loader";
+import { ProductCard } from "@/components/product-card";
+import {
+  getContentBlock,
+  getFeaturedCollections,
+  getProducts,
+} from "@/lib/catalog-queries";
 
+// Every section loads its own data from the DB and streams in behind a loader.
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <main className="flex-1">
+      <Suspense fallback={<HeroLoader />}>
+        <Hero />
+      </Suspense>
+
+      <Suspense fallback={<SectionLoader label="Loading collections" />}>
+        <Collections />
+      </Suspense>
+
+      <Suspense fallback={<SectionLoader label="Loading new arrivals" minHeight="28rem" />}>
+        <NewArrivals />
+      </Suspense>
+
+      <Suspense fallback={<SectionLoader label="Loading story" />}>
+        <Editorial />
+      </Suspense>
+    </main>
+  );
+}
+
+function HeroLoader() {
+  return (
+    <section className="flex h-[70svh] min-h-[28rem] items-center justify-center bg-subtle lg:h-[calc(100svh-4rem)]">
+      <Loader label="Loading" />
+    </section>
+  );
+}
+
+/** Hero: full-bleed editorial image, text anchored bottom-left. */
+async function Hero() {
+  const hero = await getContentBlock("hero");
+  if (!hero) return null;
+  return (
+    <section className="relative h-[70svh] min-h-[28rem] lg:h-[calc(100svh-4rem)]">
+      <Image
+        src={hero.image}
+        alt={hero.alt}
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover"
+      />
+      <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent" />
+      <div className="container-page absolute inset-x-0 bottom-0 pb-10 text-white lg:pb-16">
+        <p className="text-label">{hero.eyebrow}</p>
+        <h1 className="text-display mt-3 max-w-2xl uppercase">{hero.title}</h1>
+        <Link
+          href={hero.cta.href}
+          className="btn btn-responsive mt-6 border-white bg-white text-black hover:bg-transparent hover:text-white"
+        >
+          {hero.cta.label}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+async function Collections() {
+  const collections = await getFeaturedCollections();
+  return (
+    <section className="container-page section" aria-labelledby="collections-h">
+      <div className="mb-8 flex items-end justify-between gap-4">
+        <h2 id="collections-h" className="text-heading uppercase">
+          Shop by collection
+        </h2>
+        <Link href="/collections" className="link-cta">View all</Link>
+      </div>
+      <CollectionGrid items={collections} />
+    </section>
+  );
+}
+
+async function NewArrivals() {
+  const products = await getProducts();
+  return (
+    <section className="container-page section rule" aria-labelledby="products-h">
+      <div className="mb-8 flex items-end justify-between gap-4">
+        <h2 id="products-h" className="text-heading uppercase">
+          New arrivals
+        </h2>
+        <Link href="/new" className="link-cta">Shop all</Link>
+      </div>
+      <div className="product-grid">
+        {products.map((p) => (
+          <ProductCard key={p.slug} product={p} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Editorial split. */
+async function Editorial() {
+  const editorial = await getContentBlock("editorial");
+  if (!editorial) return null;
+  return (
+    <section className="grid lg:grid-cols-2" aria-labelledby="editorial-h">
+      <div className="relative aspect-4/3 lg:aspect-auto lg:min-h-[36rem]">
         <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+          src={editorial.image}
+          alt={editorial.alt}
+          fill
+          sizes="(min-width: 64rem) 50vw, 100vw"
+          className="object-cover"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+      <div className="flex flex-col justify-center bg-subtle px-(--gutter) py-section-sm lg:px-16 lg:py-section">
+        <p className="text-label text-muted">{editorial.eyebrow}</p>
+        <h2 id="editorial-h" className="text-display mt-3 max-w-md uppercase">
+          {editorial.title}
+        </h2>
+        {editorial.body ? <p className="mt-4 max-w-md">{editorial.body}</p> : null}
+        <Link href={editorial.cta.href} className="btn btn-outline btn-responsive mt-8 self-start">
+          {editorial.cta.label}
+        </Link>
+      </div>
+    </section>
   );
 }
